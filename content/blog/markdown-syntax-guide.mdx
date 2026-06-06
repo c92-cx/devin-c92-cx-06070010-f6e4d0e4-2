@@ -1,0 +1,233 @@
+---
+title: "A Complete Guide to Markdown, Syntax Highlighting, and More"
+description: "Learn how to use Markdown effectively with syntax-highlighted code blocks, tables, and structured content."
+image: /images/blog/blog-post-1.jpg
+date: "2024-01-15"
+authors:
+  - shadcn
+---
+
+Markdown is a lightweight markup language that makes writing formatted content a breeze. In this guide, we will explore all the key features you can use to create rich, well-structured blog posts.
+
+## Getting Started with Markdown
+
+Markdown was created by John Gruber in 2004 as a way to write content that is easy to read in its raw form and can be converted to HTML. It has since become the standard for writing documentation, blog posts, and README files.
+
+Here are a few reasons developers love Markdown:
+
+- **Simplicity** — easy to learn and use
+- **Portability** — works across platforms and tools
+- **Version control friendly** — diffs are clean and readable
+- _Extensible_ — MDX adds component support on top of Markdown
+
+> Markdown is intended to be as easy-to-read and easy-to-write as is feasible. Readability, however, is emphasized above all else. A Markdown-formatted document should be publishable as-is, as plain text.
+>
+> — John Gruber
+
+## Syntax Highlighting
+
+One of the most powerful features for technical blogs is syntax highlighting. Here are examples across several languages.
+
+### JavaScript
+
+```javascript
+function fibonacci(n) {
+  if (n <= 1) return n
+  return fibonacci(n - 1) + fibonacci(n - 2)
+}
+
+// Using memoization for better performance
+const memo = new Map()
+function fibMemo(n) {
+  if (memo.has(n)) return memo.get(n)
+  if (n <= 1) return n
+  const result = fibMemo(n - 1) + fibMemo(n - 2)
+  memo.set(n, result)
+  return result
+}
+
+console.log(fibMemo(50)) // 12586269025
+```
+
+### TypeScript
+
+```typescript
+interface BlogPost {
+  title: string
+  slug: string
+  content: string
+  publishedAt: Date
+  tags: string[]
+}
+
+async function getPostBySlug(slug: string): Promise<BlogPost | null> {
+  const posts = await fetchAllPosts()
+  return posts.find((post) => post.slug === slug) ?? null
+}
+
+// Generic utility for type-safe API responses
+type ApiResponse<T> = {
+  data: T
+  status: "success" | "error"
+  message?: string
+}
+```
+
+### Python
+
+```python
+from dataclasses import dataclass
+from typing import Optional
+
+@dataclass
+class Article:
+    title: str
+    body: str
+    author: str
+    published: bool = False
+
+    def summary(self, max_length: int = 100) -> str:
+        """Return a truncated summary of the article body."""
+        if len(self.body) <= max_length:
+            return self.body
+        return self.body[:max_length].rsplit(" ", 1)[0] + "..."
+
+articles = [
+    Article("Hello World", "This is my first article.", "Alice"),
+    Article("Markdown Tips", "Learn to write better docs.", "Bob", True),
+]
+
+published = [a for a in articles if a.published]
+```
+
+### CSS
+
+```css
+.blog-post {
+  max-width: 65ch;
+  margin: 0 auto;
+  padding: 2rem;
+  font-family: "Inter", system-ui, sans-serif;
+  line-height: 1.75;
+}
+
+.blog-post h2 {
+  margin-top: 2.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid hsl(var(--border));
+  font-size: 1.875rem;
+  font-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  .blog-post {
+    color: hsl(0 0% 90%);
+    background-color: hsl(0 0% 8%);
+  }
+}
+```
+
+### Shell
+
+```bash
+# Clone and set up the project
+git clone https://github.com/example/my-project.git
+cd my-project
+
+# Install dependencies
+pnpm install
+
+# Run database migrations
+pnpm prisma migrate dev
+
+# Start the development server
+pnpm dev
+```
+
+## Working with Tables
+
+Tables are useful for comparing features, listing data, or presenting structured information.
+
+| Feature          | Markdown | MDX   | Rich Text |
+| ---------------- | -------- | ----- | --------- |
+| Headings         | Yes      | Yes   | Yes       |
+| Code blocks      | Yes      | Yes   | Limited   |
+| Syntax highlight | Plugin   | Yes   | No        |
+| Components       | No       | Yes   | No        |
+| Version control  | Great    | Great | Poor      |
+| Learning curve   | Low      | Med   | Low       |
+
+## Lists and Nesting
+
+### Ordered Steps
+
+1. Choose your content format (Markdown, MDX, or rich text)
+2. Set up your content pipeline
+   1. Configure your bundler or framework
+   2. Add necessary plugins (remark, rehype)
+   3. Create your content schema
+3. Write your first post
+4. Deploy and share
+
+### Unordered Features
+
+- **Remark plugins** — transform Markdown AST
+  - `remark-gfm` — GitHub Flavored Markdown support
+  - `remark-math` — math equation support
+- **Rehype plugins** — transform HTML AST
+  - `rehype-pretty-code` — syntax highlighting via Shiki
+  - `rehype-slug` — add IDs to headings
+  - `rehype-autolink-headings` — add anchor links to headings
+
+## Advanced Markdown Features
+
+### Inline Code and Emphasis
+
+You can use `inline code` to reference function names like `getStaticProps` or file paths like `next.config.mjs`. Combine it with **bold** and _italic_ text for emphasis.
+
+### Blockquotes
+
+Blockquotes are great for calling out important information:
+
+> The best way to predict the future is to invent it.
+>
+> — Alan Kay
+
+### Horizontal Rules
+
+Use horizontal rules to separate major sections:
+
+---
+
+## Building a Content Pipeline
+
+Here is a minimal example of configuring a content pipeline with Contentlayer:
+
+```javascript
+import { defineDocumentType, makeSource } from "contentlayer/source-files"
+import rehypePrettyCode from "rehype-pretty-code"
+import rehypeSlug from "rehype-slug"
+
+export const Post = defineDocumentType(() => ({
+  name: "Post",
+  filePathPattern: "blog/**/*.mdx",
+  contentType: "mdx",
+  fields: {
+    title: { type: "string", required: true },
+    date: { type: "date", required: true },
+    description: { type: "string" },
+  },
+}))
+
+export default makeSource({
+  contentDirPath: "./content",
+  documentTypes: [Post],
+  mdx: {
+    rehypePlugins: [rehypeSlug, [rehypePrettyCode, { theme: "github-dark" }]],
+  },
+})
+```
+
+## Conclusion
+
+Markdown combined with MDX gives you the perfect balance of simplicity and power for technical content. With syntax highlighting via Shiki and a table of contents generated from your headings, your blog posts will be both beautiful and easy to navigate.
